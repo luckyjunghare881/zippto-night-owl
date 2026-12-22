@@ -1,5 +1,9 @@
 # Zippto Night Owl
 
+## Live dashboard
+
+https://weekly-shop-perry-cat.trycloudflare.com
+
 Timed hiring case study analyzing whether late-night orders create or destroy contribution margin.
 
 ## Run
