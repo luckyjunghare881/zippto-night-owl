@@ -1,0 +1,9 @@
+issue_id,issue,detection_query,rows_affected,action,rows_before,rows_after,why_it_matters
+DQ001,Exact duplicate order rows,orders.duplicated(keep='first'),1133,Remove after counting,340249,339116,Prevents duplicated demand and revenue
+DQ002,Business-key duplicate order rows,"deduped.duplicated('order_id', keep='first')",3702,Keep first by order_id,339116,336547,Removes repeated order_id rows
+DQ003,Composite business-key duplicates,"duplicated(customer_id,store_id,created_at,gmv)",2155,Counted; order_id rule is removal key,340249,336547,Independent duplicate validation
+DQ004,City spelling/casing variants,canonical_city(),100969,Map aliases,336547,336547,Prevents city fragmentation
+DQ005,UTC timestamps,Z suffix or source_system=legacy_pos,102224,Convert UTC to IST,340249,335647,Preserves night/day boundaries
+DQ006,Refund negative rows,status REFUNDED/REFUND or gmv<0,10005,Link -R ID to base order and aggregate refund,335647,316981,Avoid double counting refund revenue
+DQ007,Test/internal orders,is_test=True,900,Exclude,336547,335647,Prevents synthetic GMV
+DQ008,Cancelled/undelivered rows,status not in DELIVERED/REFUNDED/REFUND,8661,Exclude from delivered facts,335647,316981,Only delivered orders answer business questions

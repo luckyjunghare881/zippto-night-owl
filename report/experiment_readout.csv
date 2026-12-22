@@ -1,0 +1,2 @@
+free_users,control_users,free_mean_night_orders,control_mean_night_orders,absolute_lift,relative_lift_pct,bootstrap_ci_low,bootstrap_ci_high,welch_p_value,mann_whitney_p_value,srm_p_value,standard_error
+21098,20902,0.74670584889563,0.6501291742416994,0.0965766746539306,14.85499781894516,0.06715771016473567,0.12579722926664372,1.6609750493178304e-10,0.016047641520014845,0.33887923920748797,0.015110377531123757

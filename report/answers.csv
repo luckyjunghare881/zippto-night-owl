@@ -1,0 +1,13 @@
+q_no,question,answer,unit/filters,query_file,assumptions,verification
+Q1,Delivered orders after cleaning (all 16 weeks),316981,orders,q01.sql,Cleaned/deduplicated/test-excluded/delivered,pandas count
+Q2,"Net GMV by city since launch, ranked","[{'city_canonical': 'Bengaluru', 'gmv': 32768928.7, 'refunds': 645156.96, 'net_gmv': 32123771.74}, {'city_canonical': 'Mumbai', 'gmv': 29750190.0, 'refunds': 586162.51, 'net_gmv': 29164027.49}, {'city_canonical': 'Gurugram', 'gmv': 17351666.92, 'refunds': 334294.26, 'net_gmv': 17017372.66}, {'city_canonical': 'Hyderabad', 'gmv': 17133019.82, 'refunds': 317167.3, 'net_gmv': 16815852.52}]",INR / city,q02.sql,GMV minus refunds,pandas sum; ranked descending
+Q3,Share of since-launch orders that are night orders,16.89,%,q03.sql,00:00–03:59:59 IST,pandas is_night mean
+Q4,AOV night vs day since launch,"{'Night': np.float64(475.08), 'Day': np.float64(575.3)}",INR,q04.sql,"GMV, not net revenue",pandas mean
+Q5,On-time % night vs day since launch,"{'Night': np.float64(80.31), 'Day': np.float64(66.58)}",%,q05.sql,delivered_minutes <= promised_minutes,pandas boolean mean
+Q6,Fully loaded contribution margin per order night vs day,"{'Night': np.float64(-34.44), 'Day': np.float64(86.76)}",INR,q06.sql,Store cost allocated to night orders,pandas variable CM minus allocation
+Q7,City with most negative CM per night order,"{'city': 'Hyderabad', 'cm': -63.64}",INR / city,q07.sql,City store-nights divided by city night orders,pandas group mean
+Q8,Night repeat rate,85.72,%,q08.sql,Customers with >=1 night order; >=2 unique night orders,pandas unique order count
+Q9,Refund rate night vs day,"{'Night': np.float64(2.72), 'Day': np.float64(1.81)}",%,q09.sql,Refunded GMV / GMV,pandas refund sum / GMV
+Q10,Duplicate order rows removed,3702,rows,q10.sql,"Dedupe on order_id after exact duplicate count; exact duplicates=1133, order_id extra=3702",pandas duplicated('order_id') count
+Q11,Raw rows with UTC timestamps,102224,rows,q11.sql,Z suffix/legacy_pos,pandas suffix/source count
+Q12,Night orders per assigned user and lift,"{'free_delivery': 0.75, 'control': 0.65, 'lift_pct': 14.85}",orders/user; %,q12.sql,Denominator all assigned users,pandas arm merge

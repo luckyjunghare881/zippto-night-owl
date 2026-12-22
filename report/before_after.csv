@@ -1,0 +1,2 @@
+raw_rows,after_exact_duplicates,after_business_key_duplicates,test_rows_removed,cleaned_delivered_orders,exact_duplicates,order_id_duplicates,composite_duplicates,utc_rows,refund_rows,zero_order_store_nights,total_store_nights,total_store_cost,allocated_store_cost_per_night_order
+340249,339116,336547,900,316981,1133,3702,2155,102224,10005,0,896,2060800.0,70.23140101557442

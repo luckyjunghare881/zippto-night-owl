@@ -1,0 +1,5 @@
+# 60-Second Walkthrough Prep
+
+1. **Cleaning decision:** UTC rows are the `legacy_pos`/`Z` group. I convert each timestamp by +05:30 before applying the 00:00–04:00 IST night rule, because moving across the boundary changes night classification. I also deduplicate on exact rows and then `order_id`, link `-R` refund rows back to delivered orders, and exclude test/cancelled rows.
+2. **Margin formula:** Net revenue = 22% × (GMV − discount) + delivery fee − refund. Variable CM = net revenue − rider cost − INR 7 packaging. Fully loaded CM = variable CM − (total night-enabled store-night cost / night orders). The store-night cost of INR 2,060,800 is spread across every night-enabled store-night, so each night order carries INR 70.23.
+3. **Could the result be wrong?** The experiment is positive and significant, but the result may be wrong from novelty decay, spillover, city skew, waiver non-compliance, or an underpowered/multi-metric read. The 95% bootstrap interval is positive; it would flip only if compliance or contamination overturns the sign.
