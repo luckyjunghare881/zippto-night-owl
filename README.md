@@ -2,7 +2,8 @@
 
 ## Live dashboard
 
-https://weekly-shop-perry-cat.trycloudflare.com
+- Vercel production: https://zippto-night-a24fjyotn-luckyjunghare032gmailcoms-projects.vercel.app
+- Temporary Cloudflare tunnel: https://weekly-shop-perry-cat.trycloudflare.com
 
 Timed hiring case study analyzing whether late-night orders create or destroy contribution margin.
 
