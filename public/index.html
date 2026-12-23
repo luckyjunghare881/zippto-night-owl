@@ -3,96 +3,224 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Zippto Night Owl</title>
-  <style>
-    :root { --ink:#172033; --muted:#6b7280; --paper:#f5f7fb; --card:#fff; --blue:#3b82f6; --red:#ef4444; --green:#10b981; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; color:var(--ink); background:var(--paper); }
-    .shell { max-width:1180px; margin:auto; padding:28px 20px 48px; }
-    h1 { margin:0 0 6px; font-size:30px; }
-    .subtitle { color:var(--muted); margin:0 0 24px; }
-    .filters { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; background:var(--card); padding:16px; border-radius:14px; margin-bottom:16px; }
-    label { display:grid; gap:7px; font-size:13px; font-weight:700; }
-    select { height:40px; border:1px solid #dbe1ea; border-radius:8px; padding:0 10px; background:white; }
-    .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
-    .card { background:var(--card); border-radius:14px; padding:18px; min-height:110px; box-shadow:0 2px 12px rgba(23,32,51,.05); }
-    .card span { display:block; color:var(--muted); font-size:13px; margin-bottom:8px; }
-    .card strong { font-size:24px; }
-    .panel { background:var(--card); border-radius:14px; padding:18px; margin-top:16px; box-shadow:0 2px 12px rgba(23,32,51,.05); }
-    table { width:100%; border-collapse:collapse; font-size:14px; }
-    th,td { text-align:left; padding:10px 8px; border-bottom:1px solid #edf0f5; }
-    th { color:var(--muted); }
-    .grid { display:grid; grid-template-columns:1.15fr .85fr; gap:16px; }
-    .negative { color:var(--red); } .positive { color:#07875b; }
-    @media(max-width:800px) { .cards { grid-template-columns:repeat(2,1fr); } .filters,.grid { grid-template-columns:1fr; } }
-  </style>
+  <meta name="theme-color" content="#101a31" />
+  <meta name="description" content="Interactive analysis of late-night order economics, service quality, and experiment results." />
+  <title>Zippto Night Owl | Decision Dashboard</title>
+  <link rel="stylesheet" href="./dashboard.css" />
+  <script src="./dashboard.js" defer></script>
 </head>
 <body>
-  <main class="shell">
-    <h1>Zippto Night Owl</h1>
-    <p class="subtitle">Late-night economics and experiment readout</p>
-    <div class="filters">
-      <label>City<select id="city"><option>All cities</option></select></label>
-      <label>Hour band<select id="hour"><option>All hours</option><option>Night</option><option>Day</option></select></label>
-      <label>Week<select id="week"><option>All weeks</option></select></label>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="Zippto Night Owl home">
+        <span class="brand-mark" aria-hidden="true">Z</span>
+        <span>
+          <strong>Zippto <span>Night Owl</span></strong>
+          <small>Late-night economics</small>
+        </span>
+      </a>
+      <div class="header-meta">
+        <span class="live-pill"><span aria-hidden="true"></span> DATA READY</span>
+        <span class="header-period">Weeks 9–16 <span aria-hidden="true">·</span> India</span>
+      </div>
     </div>
-    <section class="cards">
-      <div class="card"><span>Orders</span><strong id="orders">—</strong></div>
-      <div class="card"><span>GMV</span><strong id="gmv">—</strong></div>
-      <div class="card"><span>AOV</span><strong id="aov">—</strong></div>
-      <div class="card"><span>Fully loaded CM/order</span><strong id="cm">—</strong></div>
+  </header>
+
+  <main class="container" id="dashboard">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">DECISION DASHBOARD <span aria-hidden="true">/</span> NIGHT LAUNCH</p>
+        <h1>Is late-night growth creating value?</h1>
+        <p class="hero-copy">Follow the trade-off between order growth, contribution margin, and delivery experience across four cities.</p>
+      </div>
+      <div class="launch-badge">
+        <span class="launch-dot" aria-hidden="true"></span>
+        <span><small>Night delivery launched</small><strong>Week 9 · 28 Sep 2026</strong></span>
+      </div>
     </section>
-    <section class="cards" style="margin-top:12px">
-      <div class="card"><span>Variable CM/order</span><strong id="varcm">—</strong></div>
-      <div class="card"><span>On-time %</span><strong id="ontime">—</strong></div>
-      <div class="card"><span>Refund rate</span><strong id="refund">—</strong></div>
-      <div class="card"><span>Repeat rate</span><strong id="repeat">—</strong></div>
+
+    <section class="filter-panel" aria-label="Dashboard filters">
+      <div class="filter-heading">
+        <div>
+          <p class="eyebrow">ANALYSIS SCOPE</p>
+          <p class="filter-help">Filter the operating metrics and city comparisons.</p>
+        </div>
+        <button class="reset-button" id="resetFilters" type="button">Reset filters</button>
+      </div>
+      <div class="filter-controls">
+        <label>City
+          <select id="city"><option value="All cities">All cities</option></select>
+        </label>
+        <label>Hour band
+          <select id="hour">
+            <option value="All hours">All hours</option>
+            <option value="Day">Day</option>
+            <option value="Night">Night</option>
+          </select>
+        </label>
+        <label>Week
+          <select id="week"><option value="All weeks">All weeks</option></select>
+        </label>
+      </div>
+      <p class="filter-scope" id="filterScope" role="status">Loading analysis data…</p>
     </section>
-    <div class="grid">
-      <section class="panel"><h2>City contribution margin</h2><table id="citytable"><thead><tr><th>City</th><th>Orders</th><th>GMV</th><th>CM/order</th></tr></thead><tbody></tbody></table></section>
-      <section class="panel"><h2>Experiment</h2><table><tbody id="experiment"></tbody></table></section>
-    </div>
-    <section class="panel"><h2>12 business answers</h2><table><thead><tr><th>Q</th><th>Answer</th><th>Verification</th></tr></thead><tbody id="answers"></tbody></table></section>
+
+    <section class="kpi-grid" aria-label="Key performance indicators">
+      <article class="metric-card">
+        <span class="metric-label">Delivered orders</span>
+        <strong class="metric-value" id="orders">—</strong>
+        <span class="metric-note">Since night launch</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Gross merchandise value</span>
+        <strong class="metric-value" id="gmv">—</strong>
+        <span class="metric-note">Before refunds</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Average order value</span>
+        <strong class="metric-value" id="aov">—</strong>
+        <span class="metric-note">GMV per delivered order</span>
+      </article>
+      <article class="metric-card metric-highlight">
+        <span class="metric-label">Fully loaded CM / order</span>
+        <strong class="metric-value" id="cm">—</strong>
+        <span class="metric-note">After allocated night costs</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">On-time delivery</span>
+        <strong class="metric-value" id="ontime">—</strong>
+        <span class="metric-note">Delivered within promise</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Refund rate</span>
+        <strong class="metric-value" id="refund">—</strong>
+        <span class="metric-note">Refunded GMV / GMV</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Night order share</span>
+        <strong class="metric-value" id="nightShare">—</strong>
+        <span class="metric-note">Within selected city / week</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Night repeat rate</span>
+        <strong class="metric-value" id="repeat">—</strong>
+        <span class="metric-note">Overall night customers</span>
+      </article>
+    </section>
+
+    <section class="insight-panel" aria-labelledby="insightTitle">
+      <span class="insight-icon" aria-hidden="true">i</span>
+      <div>
+        <p class="eyebrow" id="insightTitle">KEY READ</p>
+        <p id="insightText">Loading the selected-period readout…</p>
+      </div>
+    </section>
+
+    <section class="chart-grid" aria-label="Business visualizations">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">DEMAND</p>
+            <h2>Weekly GMV trend</h2>
+            <p class="panel-subtitle">Day and night sales, in INR lakh</p>
+          </div>
+          <span class="chart-tag">WEEKLY</span>
+        </div>
+        <div class="chart-scroll">
+          <svg id="weeklyChart" viewBox="0 0 760 300" role="img" aria-label="Weekly day and night GMV line chart"></svg>
+        </div>
+        <div class="legend" id="weeklyLegend"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">UNIT ECONOMICS</p>
+            <h2>Contribution margin by city</h2>
+            <p class="panel-subtitle">Fully loaded CM per order · INR</p>
+          </div>
+          <span class="chart-tag">PROFITABILITY</span>
+        </div>
+        <div class="chart-scroll">
+          <svg id="marginChart" viewBox="0 0 760 330" role="img" aria-label="Diverging bar chart of contribution margin per order by city and hour band"></svg>
+        </div>
+        <div class="legend">
+          <span><i class="legend-dot day"></i>Day</span>
+          <span><i class="legend-dot night"></i>Night</span>
+          <span class="legend-note">Bars cross the zero line when margin is negative.</span>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">CUSTOMER EXPERIENCE</p>
+            <h2>On-time delivery by city</h2>
+            <p class="panel-subtitle">Orders delivered within the promised time</p>
+          </div>
+          <span class="chart-tag">SERVICE</span>
+        </div>
+        <div class="chart-scroll">
+          <svg id="serviceChart" viewBox="0 0 760 330" role="img" aria-label="On-time delivery rate by city and hour band"></svg>
+        </div>
+        <div class="legend">
+          <span><i class="legend-dot day"></i>Day</span>
+          <span><i class="legend-dot night"></i>Night</span>
+        </div>
+        <div class="quality-summary" id="qualitySummary" aria-label="Refund rates by hour band"></div>
+      </article>
+
+      <article class="panel experiment-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">CAUSAL READOUT</p>
+            <h2>Free-delivery experiment</h2>
+            <p class="panel-subtitle">Night orders per assigned user · overall experiment</p>
+          </div>
+          <span class="chart-tag">A / B TEST</span>
+        </div>
+        <div class="experiment-stats" id="experimentStats"></div>
+        <div class="chart-scroll experiment-chart-scroll">
+          <svg id="experimentChart" viewBox="0 0 760 190" role="img" aria-label="Experiment absolute lift with a 95 percent confidence interval"></svg>
+        </div>
+        <p class="chart-footnote">The interval shows the absolute lift in night orders per assigned user. It is not the relative percentage lift.</p>
+      </article>
+    </section>
+
+    <section class="panel city-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">MARKET BREAKDOWN</p>
+          <h2>City scorecard</h2>
+          <p class="panel-subtitle">Weighted metrics for the current filter selection</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table id="citytable">
+          <thead><tr><th>City</th><th>Orders</th><th>GMV</th><th>AOV</th><th>CM / order</th><th>On-time</th><th>Refund rate</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details class="panel answers-panel">
+      <summary>
+        <span><span class="eyebrow">AUDIT TRAIL</span><strong>12 business answers and verification notes</strong></span>
+        <span class="summary-toggle" aria-hidden="true">+</span>
+      </summary>
+      <div class="table-scroll">
+        <table id="answers">
+          <thead><tr><th>Question</th><th>Answer</th><th>Verification</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+
+    <p class="data-status" id="dataStatus" role="status" aria-live="polite"></p>
+    <footer class="footer">
+      <span>Source: cleaned delivered orders and experiment assignment</span>
+      <span>Night = 00:00–04:00 IST <span aria-hidden="true">·</span> CM includes allocated night-store costs</span>
+    </footer>
   </main>
-  <script>
-    const fmtINR = n => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(n);
-    const fmtPct = n => `${Number(n).toFixed(2)}%`;
-    let data;
-    fetch("data.json").then(r=>r.json()).then(d=>{
-      data=d;
-      d.cities.forEach(v=>city.insertAdjacentHTML("beforeend",`<option>${v}</option>`));
-      d.weeks.forEach(v=>week.insertAdjacentHTML("beforeend",`<option>${v}</option>`));
-      d.answers.forEach(r=>answers.insertAdjacentHTML("beforeend",`<tr><td>${r.q_no}</td><td>${typeof r.answer==="string"?r.answer:JSON.stringify(r.answer)}</td><td>${r.verification}</td></tr>`));
-      render();
-    });
-    const city=document.querySelector("#city"),hour=document.querySelector("#hour"),week=document.querySelector("#week");
-    [city,hour,week].forEach(el=>el.addEventListener("change",render));
-    function render(){
-      const fc=data.aggregate.filter(r=>(city.value==="All cities"||r.city===city.value)&&(hour.value==="All hours"||r.hour===hour.value)&&(week.value==="All weeks"||String(r.week)==week.value));
-      const sum=(a,k)=>a.reduce((x,r)=>x+(r[k]||0),0);
-      const n=sum(fc,"orders"), gmv=sum(fc,"gmv"), cm=sum(fc,"cm")/Math.max(n,1), varcm=sum(fc,"varcm")/Math.max(n,1);
-      const ontimeCount=sum(fc,"ontime"), refund=sum(fc,"refund");
-      orders.textContent=n.toLocaleString("en-IN"); document.querySelector("#gmv").textContent=fmtINR(gmv);
-      document.querySelector("#aov").textContent=fmtINR(gmv/n||0);
-      document.querySelector("#cm").textContent=fmtINR(cm); document.querySelector("#varcm").textContent=fmtINR(varcm);
-      document.querySelector("#ontime").textContent=fmtPct(n?ontimeCount/n*100:0);
-      document.querySelector("#refund").textContent=fmtPct(gmv?refund/gmv*100:0);
-      document.querySelector("#repeat").textContent=fmtPct(data.repeat_rate);
-      document.querySelector("#citytable tbody").innerHTML="";
-      const cityAgg={};
-      fc.forEach(r=>{
-        if(!cityAgg[r.city]) cityAgg[r.city]={orders:0,gmv:0,cm:0};
-        cityAgg[r.city].orders+=r.orders;
-        cityAgg[r.city].gmv+=r.gmv;
-        cityAgg[r.city].cm+=r.cm;
-      });
-      Object.entries(cityAgg).sort((a,b)=>b[1].gmv-a[1].gmv).forEach(([name,r])=>{
-        const cityCm=r.cm/r.orders;
-        citytable.querySelector("tbody").insertAdjacentHTML("beforeend",`<tr><td>${name}</td><td>${r.orders.toLocaleString("en-IN")}</td><td>${fmtINR(r.gmv)}</td><td class="${cityCm<0?"negative":"positive"}">${fmtINR(cityCm)}</td></tr>`);
-      });
-      const e=data.experiment;
-      experiment.innerHTML=`<tr><td>Free delivery</td><td>${e.free.toFixed(2)} night orders/user</td></tr><tr><td>Control</td><td>${e.control.toFixed(2)} night orders/user</td></tr><tr><td>Lift</td><td class="positive">${e.lift.toFixed(2)}%</td></tr><tr><td>95% CI</td><td>[${e.ci_low.toFixed(3)}, ${e.ci_hi.toFixed(3)}]</td></tr>`;
-    }
-  </script>
 </body>
 </html>
