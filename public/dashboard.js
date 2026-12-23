@@ -6,6 +6,14 @@ const citySelect = document.querySelector("#city");
 const hourSelect = document.querySelector("#hour");
 const weekSelect = document.querySelector("#week");
 const dataStatus = document.querySelector("#dataStatus");
+const themeToggle = document.querySelector("#themeToggle");
+const auditDrawer = document.querySelector("#auditDrawer");
+const cityPalette = {
+  Bengaluru: "#387cf6",
+  Gurugram: "#8b5cf6",
+  Hyderabad: "#159b72",
+  Mumbai: "#e5a331"
+};
 let dashboardData;
 
 const money = value => new Intl.NumberFormat("en-IN", {
@@ -199,59 +207,87 @@ function renderWeeklyLegend(series) {
   });
 }
 
-function renderMarginChart(rows) {
-  const svg = startChart("marginChart", "Fully loaded contribution margin per order by city and hour band");
+function renderMarginPie(rows) {
+  const svg = startChart("marginPieChart", "City share of absolute net contribution margin for the selected filters");
+  const legend = document.querySelector("#marginPieLegend");
+  legend.replaceChildren();
   const cities = dashboardData.cities.filter(city => rows.some(row => row.city === city));
-  const series = ["Day", "Night"].filter(hour => rows.some(row => row.hour === hour));
-  if (!cities.length || !series.length) return showEmpty(svg, "No city data for these filters.");
+  const entries = cities.map(city => {
+    const total = sumRows(rows.filter(row => row.city === city));
+    return { city, cm: total.cm, magnitude: Math.abs(total.cm) };
+  }).filter(entry => entry.magnitude > 0);
+  const totalMagnitude = entries.reduce((sum, entry) => sum + entry.magnitude, 0);
+  if (!entries.length || !totalMagnitude) return showEmpty(svg, "No contribution margin for these filters.");
 
-  const values = cities.flatMap(city => series.map(hour => {
-    const selected = rows.filter(row => row.city === city && row.hour === hour);
-    const total = sumRows(selected);
-    return total.orders ? total.cm / total.orders : 0;
-  }));
-  const minValue = Math.min(0, ...values);
-  const maxValue = Math.max(0, ...values);
-  const padding = Math.max(8, (maxValue - minValue) * .08);
-  const min = Math.floor((minValue - padding) / 10) * 10;
-  const max = Math.ceil((maxValue + padding) / 10) * 10 || 10;
-  const plot = { left: 145, right: 730, top: 25, row: 69 };
-  const scale = value => plot.left + (value - min) / (max - min) * (plot.right - plot.left);
-  const zeroX = scale(0);
-
-  for (let tick = 0; tick <= 4; tick += 1) {
-    const value = min + (max - min) * tick / 4;
-    const x = scale(value);
-    svg.appendChild(svgElement("line", {
-      x1: x, x2: x, y1: 18, y2: plot.top + cities.length * plot.row - 10,
-      class: value === 0 ? "svg-axis" : "svg-grid",
-      "stroke-width": value === 0 ? 2 : 1
+  const center = { x: 165, y: 162 };
+  const radius = 120;
+  let angle = -Math.PI / 2;
+  if (entries.length === 1) {
+    svg.appendChild(svgElement("circle", {
+      cx: center.x, cy: center.y, r: radius, fill: cityPalette[entries[0].city] || colors.accent,
+      stroke: "var(--card)", "stroke-width": 3
     }));
-    svgText(svg, x, 15, money(value), "svg-small", "middle");
+    svgText(svg, center.x, center.y + 4, "100%", "svg-pie-label", "middle");
   }
 
-  cities.forEach((city, cityIndex) => {
-    const rowTop = plot.top + cityIndex * plot.row;
-    svgText(svg, 8, rowTop + 29, city, "svg-city");
-    series.forEach((hour, seriesIndex) => {
-      const total = sumRows(rows.filter(row => row.city === city && row.hour === hour));
-      if (!total.orders) return;
-      const value = total.cm / total.orders;
-      const start = scale(Math.min(0, value));
-      const end = scale(Math.max(0, value));
-      const y = rowTop + 10 + seriesIndex * 21;
-      svg.appendChild(svgElement("rect", {
-        x: start,
-        y,
-        width: Math.max(1, end - start),
-        height: 13,
-        rx: 4,
-        fill: colors[hour],
-        opacity: .9
-      }));
-      const labelX = value < 0 ? Math.max(plot.left + 4, start - 7) : Math.min(plot.right - 2, end + 7);
-      svgText(svg, labelX, y + 10, money(value), "svg-value", value < 0 ? "end" : "start");
-    });
+  entries.forEach(entry => {
+    const share = entry.magnitude / totalMagnitude;
+    const nextAngle = angle + share * Math.PI * 2;
+    const color = cityPalette[entry.city] || colors.accent;
+    if (entries.length > 1) {
+      const start = { x: center.x + radius * Math.cos(angle), y: center.y + radius * Math.sin(angle) };
+      const end = { x: center.x + radius * Math.cos(nextAngle), y: center.y + radius * Math.sin(nextAngle) };
+      const largeArc = nextAngle - angle > Math.PI ? 1 : 0;
+      const path = `M ${center.x} ${center.y} L ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y} Z`;
+      const slice = svgElement("path", {
+        d: path,
+        fill: color,
+        stroke: "var(--card)",
+        "stroke-width": 3
+      });
+      slice.appendChild(svgElement("title", {}, `${entry.city}: ${money(entry.cm)} net CM, ${(share * 100).toFixed(1)}% of absolute CM`));
+      svg.appendChild(slice);
+      if (share >= .08) {
+        const labelAngle = angle + (nextAngle - angle) / 2;
+        svgText(
+          svg,
+          center.x + radius * .62 * Math.cos(labelAngle),
+          center.y + radius * .62 * Math.sin(labelAngle) + 4,
+          `${(share * 100).toFixed(0)}%`,
+          "svg-pie-label",
+          "middle"
+        );
+      }
+    }
+
+    const item = document.createElement("div");
+    item.className = "pie-legend-item";
+    const swatch = document.createElement("i");
+    swatch.className = "pie-swatch";
+    swatch.style.backgroundColor = color;
+
+    const cityInfo = document.createElement("span");
+    cityInfo.className = "pie-city";
+    const cityName = document.createElement("strong");
+    cityName.textContent = entry.city;
+    const signedTotal = document.createElement("small");
+    signedTotal.textContent = `Net CM ${money(entry.cm)}`;
+    const sign = document.createElement("span");
+    sign.className = `pie-sign ${entry.cm < 0 ? "negative" : "positive"}`;
+    sign.textContent = entry.cm < 0 ? "LOSS" : "POSITIVE";
+    cityName.appendChild(sign);
+    cityInfo.append(cityName, signedTotal);
+
+    const shareInfo = document.createElement("span");
+    shareInfo.className = "pie-share";
+    const shareValue = document.createElement("strong");
+    shareValue.textContent = percent(share * 100);
+    const shareCaption = document.createElement("small");
+    shareCaption.textContent = "of absolute CM";
+    shareInfo.append(shareValue, shareCaption);
+    item.append(swatch, cityInfo, shareInfo);
+    legend.appendChild(item);
+    angle = nextAngle;
   });
 }
 
@@ -392,11 +428,49 @@ function render() {
   renderKpis(rows, comparisonRows);
   renderInsight(comparisonRows);
   renderWeeklyChart(rows);
-  renderMarginChart(rows);
+  renderMarginPie(rows);
   renderServiceChart(rows);
   renderQualitySummary(comparisonRows);
   renderCityTable(rows);
 }
+
+function setTheme(theme, persist) {
+  const selectedTheme = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = selectedTheme;
+  themeToggle.textContent = selectedTheme === "dark" ? "Light mode" : "Dark mode";
+  themeToggle.setAttribute("aria-pressed", String(selectedTheme === "dark"));
+  themeToggle.setAttribute("aria-label", `Switch to ${selectedTheme === "dark" ? "light" : "dark"} theme`);
+  document.querySelector('meta[name="theme-color"]').content = selectedTheme === "dark" ? "#070d19" : "#101a31";
+  if (persist) {
+    try {
+      localStorage.setItem("zippto-theme", selectedTheme);
+    } catch (error) {
+      console.warn("Theme preference could not be saved in this browser.", error);
+    }
+  }
+}
+
+function initializeTheme() {
+  let theme = "light";
+  try {
+    const savedTheme = localStorage.getItem("zippto-theme");
+    if (savedTheme === "dark" || savedTheme === "light") theme = savedTheme;
+  } catch (error) {
+    console.warn("Saved theme preference is unavailable; using light mode.", error);
+  }
+  setTheme(theme, false);
+}
+
+initializeTheme();
+themeToggle.addEventListener("click", () => {
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
+});
+
+document.querySelector("#openAuditTrail").addEventListener("click", () => auditDrawer.showModal());
+document.querySelector("#closeAuditTrail").addEventListener("click", () => auditDrawer.close());
+auditDrawer.addEventListener("click", event => {
+  if (event.target === auditDrawer) auditDrawer.close();
+});
 
 fetch("./data.json")
   .then(response => {

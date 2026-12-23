@@ -22,12 +22,25 @@
       <div class="header-meta">
         <span class="live-pill"><span aria-hidden="true"></span> DATA READY</span>
         <span class="header-period">Weeks 9–16 <span aria-hidden="true">·</span> India</span>
+        <button class="theme-button" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">Dark mode</button>
       </div>
     </div>
   </header>
 
+  <div class="dashboard-layout">
+    <nav class="section-nav" aria-label="Dashboard navigation">
+      <p class="nav-heading">NAVIGATION</p>
+      <a class="nav-link" href="#overview">Overview</a>
+      <a class="nav-link" href="#economics">Unit economics</a>
+      <a class="nav-link" href="#experience">Delivery quality</a>
+      <a class="nav-link" href="#experiment">Experiment</a>
+      <button class="nav-link audit-nav-link" id="openAuditTrail" type="button">
+        <span>Audit trail</span><span class="nav-count">12</span>
+      </button>
+    </nav>
+
   <main class="container" id="dashboard">
-    <section class="hero">
+    <section class="hero" id="overview">
       <div>
         <p class="eyebrow">DECISION DASHBOARD <span aria-hidden="true">/</span> NIGHT LAUNCH</p>
         <h1>Is late-night growth creating value?</h1>
@@ -132,26 +145,25 @@
         <div class="legend" id="weeklyLegend"></div>
       </article>
 
-      <article class="panel">
+      <article class="panel" id="economics">
         <div class="panel-heading">
           <div>
             <p class="eyebrow">UNIT ECONOMICS</p>
             <h2>Contribution margin by city</h2>
-            <p class="panel-subtitle">Fully loaded CM per order · INR</p>
+            <p class="panel-subtitle">Share of absolute net contribution margin · current filters</p>
           </div>
           <span class="chart-tag">PROFITABILITY</span>
         </div>
-        <div class="chart-scroll">
-          <svg id="marginChart" viewBox="0 0 760 330" role="img" aria-label="Diverging bar chart of contribution margin per order by city and hour band"></svg>
+        <div class="pie-chart-layout">
+          <div class="chart-scroll pie-chart-scroll">
+            <svg id="marginPieChart" viewBox="0 0 340 330" role="img" aria-label="Pie chart showing each city's share of absolute net contribution margin"></svg>
+          </div>
+          <div class="pie-legend" id="marginPieLegend" aria-label="Contribution margin by city details"></div>
         </div>
-        <div class="legend">
-          <span><i class="legend-dot day"></i>Day</span>
-          <span><i class="legend-dot night"></i>Night</span>
-          <span class="legend-note">Bars cross the zero line when margin is negative.</span>
-        </div>
+        <p class="chart-footnote">Slice size is based on absolute net CM so negative city totals remain visible; the legend shows each city's signed total.</p>
       </article>
 
-      <article class="panel">
+      <article class="panel" id="experience">
         <div class="panel-heading">
           <div>
             <p class="eyebrow">CUSTOMER EXPERIENCE</p>
@@ -170,7 +182,7 @@
         <div class="quality-summary" id="qualitySummary" aria-label="Refund rates by hour band"></div>
       </article>
 
-      <article class="panel experiment-panel">
+      <article class="panel experiment-panel" id="experiment">
         <div class="panel-heading">
           <div>
             <p class="eyebrow">CAUSAL READOUT</p>
@@ -203,24 +215,28 @@
       </div>
     </section>
 
-    <details class="panel answers-panel">
-      <summary>
-        <span><span class="eyebrow">AUDIT TRAIL</span><strong>12 business answers and verification notes</strong></span>
-        <span class="summary-toggle" aria-hidden="true">+</span>
-      </summary>
-      <div class="table-scroll">
-        <table id="answers">
-          <thead><tr><th>Question</th><th>Answer</th><th>Verification</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </details>
-
     <p class="data-status" id="dataStatus" role="status" aria-live="polite"></p>
     <footer class="footer">
       <span>Source: cleaned delivered orders and experiment assignment</span>
       <span>Night = 00:00–04:00 IST <span aria-hidden="true">·</span> CM includes allocated night-store costs</span>
     </footer>
   </main>
+    <dialog class="audit-drawer" id="auditDrawer" aria-labelledby="auditTitle">
+      <div class="drawer-header">
+        <div>
+          <p class="eyebrow">AUDIT TRAIL</p>
+          <h2 id="auditTitle">12 business answers and verification notes</h2>
+        </div>
+        <button class="drawer-close" id="closeAuditTrail" type="button" aria-label="Close audit trail">×</button>
+      </div>
+      <p class="drawer-subtitle">Verified answers from the cleaned dataset. Filter selections do not change these overall case-study answers.</p>
+      <div class="table-scroll drawer-table-scroll">
+        <table id="answers">
+          <thead><tr><th>Question</th><th>Answer</th><th>Verification</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </dialog>
+  </div>
 </body>
 </html>

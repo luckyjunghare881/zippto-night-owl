@@ -6,7 +6,7 @@
 
 Timed hiring case study analyzing whether late-night orders create or destroy contribution margin.
 
-The public dashboard includes interactive weekly GMV, city-level contribution margin, delivery reliability, and experiment confidence-interval charts. Use the city, hour-band, and week filters to explore the results.
+The public dashboard includes interactive weekly GMV, a city contribution-margin pie chart, delivery reliability, and experiment confidence-interval charts. Use the city, hour-band, and week filters to explore the results, switch between light and dark themes, or open the 12-answer audit trail from the left navigation.
 
 ## Run
 
