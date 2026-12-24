@@ -16,7 +16,7 @@ python3.11 run_all.py
 python3.11 -m streamlit run dashboard/app.py
 ```
 
-The first complete run populates the processed marts, 12-answer table, report, and dashboard data.
+The first complete run populates the processed marts, 12-answer table, reports, and `public/data.json` used by the live dashboard.
 
 ## 12 answers
 

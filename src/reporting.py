@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import pandas as pd
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -7,6 +8,71 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "report"
+PUBLIC = ROOT / "public"
+
+
+def generate_dashboard_data():
+    orders = pd.read_parquet(ROOT / "data" / "processed" / "fact_orders.parquet")
+    since = orders.loc[orders["is_since_launch"]].copy()
+    since["ontime"] = since["delivered_minutes"].le(since["promised_minutes"]).astype(int)
+
+    aggregate = (
+        since.groupby(["city_canonical", "hour_band", "week_no"], as_index=False)
+        .agg(
+            orders=("order_id", "size"),
+            gmv=("gmv", "sum"),
+            cm=("fully_loaded_cm", "sum"),
+            varcm=("variable_cm", "sum"),
+            ontime=("ontime", "sum"),
+            refund=("refund_gmv", "sum"),
+        )
+        .rename(columns={"city_canonical": "city", "hour_band": "hour", "week_no": "week"})
+    )
+    city_summary = (
+        since.groupby("city_canonical", as_index=False)
+        .agg(
+            orders=("order_id", "size"),
+            gmv=("gmv", "sum"),
+            cm=("fully_loaded_cm", "mean"),
+        )
+        .rename(columns={"city_canonical": "city"})
+    )
+    night = since.loc[since["is_night"]]
+    repeat_rate = (
+        night.groupby("customer_id")["order_id"].nunique().ge(2).mean() * 100
+        if not night.empty else 0.0
+    )
+    experiment = pd.read_csv(REPORT / "experiment_readout.csv").iloc[0]
+    answers = pd.read_csv(REPORT / "answers.csv")
+
+    data = {
+        "cities": sorted(since["city_canonical"].dropna().unique().tolist()),
+        "weeks": sorted(int(week) for week in since["week_no"].dropna().unique()),
+        "aggregate": aggregate.to_dict(orient="records"),
+        "city_summary": city_summary.to_dict(orient="records"),
+        "repeat_rate": float(repeat_rate),
+        "experiment": {
+            "free": float(experiment["free_mean_night_orders"]),
+            "control": float(experiment["control_mean_night_orders"]),
+            "lift": float(experiment["relative_lift_pct"]),
+            "ci_low": float(experiment["bootstrap_ci_low"]),
+            "ci_hi": float(experiment["bootstrap_ci_high"]),
+        },
+        "answers": [
+            {
+                "q_no": row.q_no,
+                "answer": row.answer,
+                "verification": row.verification,
+            }
+            for row in answers.itertuples(index=False)
+        ],
+    }
+
+    PUBLIC.mkdir(parents=True, exist_ok=True)
+    (PUBLIC / "data.json").write_text(
+        json.dumps(data, ensure_ascii=False, allow_nan=False),
+        encoding="utf-8",
+    )
 
 
 def generate_pdf():
