@@ -33,7 +33,7 @@ def generate_dashboard_data():
         .agg(
             orders=("order_id", "size"),
             gmv=("gmv", "sum"),
-            cm=("fully_loaded_cm", "mean"),
+            cm=("fully_loaded_cm_city", "mean"),
         )
         .rename(columns={"city_canonical": "city"})
     )
